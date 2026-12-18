@@ -12,8 +12,9 @@ const envObjectSchema = z.object({
 
   // OpenAI
   OPENAI_API_KEY: z.string().min(20, 'OpenAI API key is required'),
-  OPENAI_MODEL: z.string().default('gpt-5-nano'),
-  // gpt-5-nano counts internal reasoning tokens against max_completion_tokens.
+  OPENAI_MODEL: z.string().default('gpt-6-luna'),
+  // gpt-5-nano was retired 2026-12-11; gpt-6-luna is OpenAI's listed replacement.
+  // Reasoning models count internal reasoning tokens against max_completion_tokens.
   // 1000 was insufficient once the prompt grew to demand ~49 keywords plus
   // explicit repetition checking — the model exhausted the cap on reasoning
   // before producing any output (finish_reason="length", empty content).

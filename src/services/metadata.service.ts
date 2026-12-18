@@ -9,6 +9,7 @@
  */
 
 import OpenAI from 'openai';
+import type { ReasoningEffort } from 'openai/resources/shared';
 import { config } from '@/config/app.config';
 import { PROMPT_TEXT } from '@/prompt-text';
 import { ExternalServiceError } from '@/models/errors';
@@ -250,11 +251,11 @@ export class MetadataService {
           const callStart = Date.now();
           logger.debug({ imageUrl, timeoutMs }, 'Starting OpenAI API call');
 
-          // gpt-5-nano (and other gpt-5 family) support reasoning_effort.
-          // Default ("medium") burns thousands of reasoning tokens on a prompt
-          // this size, exhausting max_completion_tokens before any visible
-          // output is produced. Metadata generation is direct enough that
-          // "minimal" reasoning works fine and keeps cost/latency low.
+          // Reasoning models default to "medium" effort, which burns thousands of
+          // reasoning tokens on a prompt this size and can exhaust
+          // max_completion_tokens before any visible output is produced.
+          // Metadata generation is direct enough to need none. gpt-6-luna accepts
+          // 'none' | 'low' | 'medium' | 'high' | 'xhigh' ('minimal' was gpt-5 only).
           const result = await this.openai.chat.completions.create(
             {
               model: config.openai.model,
@@ -278,7 +279,8 @@ export class MetadataService {
               ],
               max_completion_tokens: config.openai.maxTokens,
               temperature: config.openai.temperature,
-              reasoning_effort: 'minimal',
+              // openai SDK 6.x types predate 'none'; remove the cast after upgrading to 7.x.
+              reasoning_effort: 'none' as unknown as ReasoningEffort,
             },
             { signal: controller.signal }
           );
